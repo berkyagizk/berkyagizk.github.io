@@ -14,7 +14,94 @@
             outline-offset: 3px;
             scroll-margin-block: 8px;
         }
+
+        .site-nav {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            align-items: center;
+            gap: 8px;
+            padding: 16px;
+            background: #111827;
+            color: #fff;
+        }
+        .site-nav a { color: inherit; text-decoration: none; }
+        .site-nav [hidden] { display: none; }
+        .site-nav__brand {
+            display: flex;
+            align-items: center;
+            min-width: 0;
+            min-height: 44px;
+            font-size: 20px;
+            line-height: 1.2;
+            font-weight: 700;
+            letter-spacing: -0.05em;
+            overflow-wrap: anywhere;
+        }
+        .site-nav__languages { display: flex; gap: 4px; }
+        .site-nav__languages a, .site-nav__toggle {
+            display: grid;
+            place-items: center;
+            min-width: 44px;
+            min-height: 44px;
+            box-sizing: border-box;
+            border: 1px solid #6b7280;
+            border-radius: 8px;
+            background: transparent;
+            color: #d1d5db;
+            font: 600 14px/1.25 Inter, sans-serif;
+        }
+        .site-nav__toggle { cursor: pointer; }
+        .site-nav__toggle span {
+            display: block;
+            width: 18px;
+            height: 2px;
+            border-radius: 1px;
+            background: currentColor;
+            box-shadow: 0 -5px currentColor, 0 5px currentColor;
+        }
+        .site-nav__languages a:hover, .site-nav__languages [aria-current],
+        .site-nav__toggle:hover, .site-nav__toggle[aria-expanded="true"] {
+            background: #1f2937;
+            color: #fff;
+        }
+        .site-nav__languages [aria-current] {
+            border-color: #60a5fa;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+        .site-nav__links {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin: 4px 0 0;
+            padding: 0;
+            list-style: none;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 20px;
+        }
+        .site-nav__links a {
+            display: flex;
+            align-items: center;
+            min-height: 44px;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+        .site-nav__links .site-nav__resume { background: #2563eb; padding-inline: 20px; }
+        .site-nav__links .site-nav__resume:hover { background: #1d4ed8; }
+
+        @media (min-width: 1024px) {
+            .site-nav { display: flex; gap: 24px; padding: 24px; }
+            .site-nav__brand { min-height: 0; margin-inline-end: auto; font-size: 24px; white-space: nowrap; }
+            .site-nav__languages { padding-inline-end: 16px; border-inline-end: 1px solid #4b5563; }
+            .site-nav__languages a { min-width: 36px; min-height: 36px; }
+            .site-nav__links { flex-direction: row; align-items: center; gap: 32px; margin: 0; white-space: nowrap; }
+            .site-nav__links a { min-height: 0; padding: 0; }
+            .site-nav__links .site-nav__resume { padding: 10px 20px; }
+        }
     </style>
+    <script src="assets/js/navigation.js" defer></script>
     <meta property="og:title" content="Berk Yağız KALAFAT — Portfolio">
 <meta property="og:description" content="Computer Engineering Student, AI & Machine Learning.">
 <meta property="og:url" content="https://berkyagizk.github.io/index-en.html">
@@ -23,25 +110,24 @@
 </head>
 <body class="bg-gray-900 text-gray-300 antialiased selection:bg-blue-500 selection:text-white flex flex-col min-h-screen">
 
-    <nav class="container mx-auto px-6 py-6 flex justify-between items-center">
-    <a href="index-en.html" class="text-2xl font-bold tracking-tighter text-white">Berk Yağız KALAFAT</a>
-    <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-white">
-        <a href="hakkimda-en.html" class="hover:text-blue-500 transition duration-300">About Me</a>
-        <a href="#projeler" class="hover:text-blue-500 transition duration-300">Projects</a>
-        <a href="#yazilar" class="hover:text-blue-500 transition duration-300">Articles</a>
-        <a href="#deneyim" class="hover:text-blue-500 transition duration-300">Experience</a>
-        <a href="Resume.pdf" download target="_blank" rel="noopener noreferrer" class="bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 transition duration-300 shadow-md">
-            Resume
-        </a>
-        
-        <div class="h-6 w-px bg-gray-700"></div>
-        
-        <div class="flex items-center gap-2">
-            <a href="index.html" class="opacity-50 hover:opacity-100 transition text-lg grayscale hover:grayscale-0" title="Türkçe">🇹🇷</a>
-            <a href="index-en.html" class="opacity-100 hover:opacity-80 transition text-lg" title="English">🇬🇧</a>
+    <nav class="site-nav container mx-auto" aria-label="Main navigation" data-site-nav>
+        <a href="index-en.html" class="site-nav__brand">Berk Yağız KALAFAT</a>
+        <div class="site-nav__languages" role="group" aria-label="Language options">
+            <a href="index.html" lang="tr" hreflang="tr" aria-label="TR – Türkçe">TR</a>
+            <a href="index-en.html" lang="en" hreflang="en" aria-label="EN – English" aria-current="page">EN</a>
         </div>
-    </div>
-</nav>
+        <button class="site-nav__toggle" type="button" aria-controls="site-nav-links"
+                aria-expanded="true" aria-label="Navigation menu" hidden>
+            <span aria-hidden="true"></span>
+        </button>
+        <ul class="site-nav__links" id="site-nav-links">
+            <li><a href="hakkimda-en.html" class="hover:text-blue-500 transition duration-300">About Me</a></li>
+            <li><a href="#projeler" class="hover:text-blue-500 transition duration-300">Projects</a></li>
+            <li><a href="#yazilar" class="hover:text-blue-500 transition duration-300">Articles</a></li>
+            <li><a href="#deneyim" class="hover:text-blue-500 transition duration-300">Experience</a></li>
+            <li><a href="Resume.pdf" download target="_blank" rel="noopener noreferrer" class="site-nav__resume bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 transition duration-300 shadow-md">Resume</a></li>
+        </ul>
+    </nav>
 
     <section id="hakkimda" class="container mx-auto px-6 py-20 md:py-32 flex flex-col-reverse md:flex-row items-center gap-12">
         
