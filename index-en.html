@@ -15,6 +15,25 @@
             scroll-margin-block: 8px;
         }
 
+        .skip-link {
+            position: fixed;
+            z-index: 10;
+            inset-block-start: 12px;
+            inset-inline-start: 12px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: #111827;
+            color: #fff;
+            font-weight: 600;
+            text-decoration: underline;
+            box-shadow: 0 0 0 6px #111827;
+        }
+        .skip-link:not(:focus) {
+            clip-path: inset(50%);
+            pointer-events: none;
+        }
+        #main-content:focus { outline: none; }
+
         .site-nav {
             display: grid;
             grid-template-columns: minmax(0, 1fr) auto auto;
@@ -110,6 +129,8 @@
 </head>
 <body class="bg-gray-900 text-gray-300 antialiased selection:bg-blue-500 selection:text-white flex flex-col min-h-screen">
 
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
     <nav class="site-nav container mx-auto" aria-label="Main navigation" data-site-nav>
         <a href="index-en.html" class="site-nav__brand">Berk Yağız KALAFAT</a>
         <div class="site-nav__languages" role="group" aria-label="Language options">
@@ -129,6 +150,7 @@
         </ul>
     </nav>
 
+    <main id="main-content" tabindex="-1">
     <section id="hakkimda" class="container mx-auto px-6 py-20 md:py-32 flex flex-col-reverse md:flex-row items-center gap-12">
         
         <div class="md:w-3/5">
@@ -337,5 +359,6 @@
             <p class="mt-12 text-sm text-gray-400">© 2026 Berk Yağız KALAFAT. All rights reserved.</p>
         </div>
     </section>
+    </main>
 </body>
 </html>

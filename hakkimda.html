@@ -15,6 +15,25 @@
             scroll-margin-block: 8px;
         }
 
+        .skip-link {
+            position: fixed;
+            z-index: 10;
+            inset-block-start: 12px;
+            inset-inline-start: 12px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: #111827;
+            color: #fff;
+            font-weight: 600;
+            text-decoration: underline;
+            box-shadow: 0 0 0 6px #111827;
+        }
+        .skip-link:not(:focus) {
+            clip-path: inset(50%);
+            pointer-events: none;
+        }
+        #main-content:focus { outline: none; }
+
         .site-nav {
             display: grid;
             grid-template-columns: minmax(0, 1fr) auto auto;
@@ -110,6 +129,8 @@
 </head>
 <body class="bg-gray-900 text-gray-300 antialiased selection:bg-blue-500 selection:text-white flex flex-col min-h-screen">
 
+    <a class="skip-link" href="#main-content">Ana içeriğe geç</a>
+
     <nav class="site-nav container mx-auto" aria-label="Ana gezinme" data-site-nav>
         <a href="index.html" class="site-nav__brand">Berk Yağız KALAFAT</a>
         <div class="site-nav__languages" role="group" aria-label="Dil seçenekleri">
@@ -129,7 +150,7 @@
         </ul>
     </nav>
 
-    <main class="flex-grow container mx-auto px-6 py-16 md:py-24 max-w-4xl">
+    <main id="main-content" tabindex="-1" class="flex-grow container mx-auto px-6 py-16 md:py-24 max-w-4xl">
         
         <div class="bg-gray-900 p-10 md:p-16 rounded-3xl shadow-sm border border-gray-100">
             <h1 class="text-4xl md:text-5xl font-bold text-white mb-8 tracking-tight">Ben Kimim?</h1>
