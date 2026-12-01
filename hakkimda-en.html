@@ -70,14 +70,6 @@
             font: 600 14px/1.25 Inter, sans-serif;
         }
         .site-nav__toggle { cursor: pointer; }
-        .site-nav__toggle span {
-            display: block;
-            width: 18px;
-            height: 2px;
-            border-radius: 1px;
-            background: currentColor;
-            box-shadow: 0 -5px currentColor, 0 5px currentColor;
-        }
         .site-nav__languages a:hover, .site-nav__languages [aria-current],
         .site-nav__toggle:hover, .site-nav__toggle[aria-expanded="true"] {
             background: #1f2937;
@@ -119,6 +111,18 @@
             .site-nav__links a { min-height: 0; padding: 0; }
             .site-nav__links .site-nav__resume { padding: 10px 20px; }
         }
+
+        @media (forced-colors: active) {
+            .skip-link:focus-visible { outline-offset: 0; }
+            .site-nav__toggle[aria-expanded="true"] { border-style: dashed; }
+            .site-nav__links a { text-decoration: underline; }
+            .site-nav__links .site-nav__resume,
+            a[href^="mailto:"] { border: 1px solid LinkText; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            body .transition { transition: none; }
+        }
     </style>
     <script src="assets/js/navigation.js" defer></script>
     <meta property="og:title" content="Berk Yağız KALAFAT — Portfolio">
@@ -139,7 +143,9 @@
         </div>
         <button class="site-nav__toggle" type="button" aria-controls="site-nav-links"
                 aria-expanded="true" aria-label="Navigation menu" hidden>
-            <span aria-hidden="true"></span>
+            <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true" focusable="false">
+                <path d="M1 1h16M1 6h16M1 11h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
         </button>
         <ul class="site-nav__links" id="site-nav-links">
             <li><a href="index-en.html" class="hover:text-blue-500 transition duration-300">Home</a></li>
