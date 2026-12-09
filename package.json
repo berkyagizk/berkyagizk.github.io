@@ -1,0 +1,16 @@
+{
+  "name": "berkyagizk-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": "26.15.0",
+    "npm": "11.21.3"
+  },
+  "scripts": {
+    "build:css": "tailwindcss -c ./tailwind.config.cjs -i ./styles/tailwind.input.css -o ./assets/css/tailwind.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

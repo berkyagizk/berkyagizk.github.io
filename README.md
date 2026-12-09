@@ -14,16 +14,29 @@ You can visit the live version of the website here: **https://berkyagizk.github.
     * **Projects Showcase:** Direct links and summaries of my software engineering and machine learning repositories.
     * **Writings:** A dedicated section highlighting my published articles on Medium and LinkedIn.
 * **Downloadable CV:** A one-click resume download for recruiters and academic researchers.
-* **Contact Form:** Streamlined communication channel.
+* **Email Contact:** Native email links and a selectable email address.
 
 ## 🛠️ Technologies & Tools
 * **Markup & Styling:** HTML5, CSS3, **Tailwind CSS** (for rapid, utility-first styling and responsive design).
-* **Deployment:** Hosted and continuously deployed via **GitHub Pages**.
+* **Publishing:** Configured for **GitHub Pages**. The last known deployment failed, and successful deployment is pending verification.
 
 ## 🚀 Local Development
-To run this project locally, simply clone the repository and open the `index.html` file in your preferred browser, or use a local development server (like VSCode Live Server).
+This is a static HTML, CSS, and vanilla JavaScript site. Use Node.js **26.15.0 LTS** and npm **11.21.3** for development. The build uses Tailwind CSS **3.4.17**.
 
-```bash
-git clone [https://github.com/your-username/your-repo-name.git](https://github.com/your-username/your-repo-name.git)
-cd your-repo-name
-# Open index.html to view the site
+```text
+node --version
+npm --version
+npm ci --ignore-scripts
+npm run build:css
+```
+
+`assets/css/site.css` contains manually maintained styles. `assets/css/tailwind.css` is the generated utility stylesheet. After changing Tailwind utility classes in the HTML, regenerate the CSS and review and commit the stylesheet with the source changes. During development, `npm run build:css -- --watch` is optional.
+
+Once the generated stylesheet is committed, rebuild and check its freshness:
+
+```text
+npm run build:css
+git diff --exit-code -- assets/css/tailwind.css
+```
+
+For a local preview, serve the repository root with a static HTTP server, such as `python -m http.server 8000`, and open `http://localhost:8000/`. The pages and generated stylesheet are static files. Production serving requires no Node.js server or build step. The existing GitHub Pages publishing configuration remains unchanged.
