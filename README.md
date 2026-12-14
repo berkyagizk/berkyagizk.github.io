@@ -40,3 +40,18 @@ git diff --exit-code -- assets/css/tailwind.css
 ```
 
 For a local preview, serve the repository root with a static HTTP server, such as `python -m http.server 8000`, and open `http://localhost:8000/`. The pages and generated stylesheet are static files. Production serving requires no Node.js server or build step. The existing GitHub Pages publishing configuration remains unchanged.
+
+## Regression tests
+
+Both suites require Python 3.12 and run without Node.js, npm, pnpm, or installed project dependencies. Only the browser suite requires Google Chrome. Set `PORTFOLIO_CHROME_BIN` to the Chrome executable path to override automatic discovery.
+
+Run both commands from the repository root.
+
+```text
+python -B -m unittest discover -s tests -p "test_*.py" -v
+python -B tests/browser/test_browser_site.py -v
+```
+
+The Quality workflow is configured to run these suites as independent Ubuntu 24.04 jobs. Remote CI verification is pending.
+
+The npm commands above document the pinned build configuration. Execution of the package-manager toolchain remains blocked. Dependency installation, CSS build freshness, toolchain security, and Windows/Linux CSS build reproducibility checks remain deferred.
