@@ -2,7 +2,7 @@
 /.gitignore text eol=lf
 /.node-version text eol=lf
 /package.json text eol=lf
-/package-lock.json text eol=lf
+/pnpm-lock.yaml text eol=lf
 /tailwind.config.cjs text eol=lf
 /styles/tailwind.input.css text eol=lf
 /assets/css/tailwind.css text eol=lf

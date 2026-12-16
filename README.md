@@ -21,22 +21,53 @@ You can visit the live version of the website here: **https://berkyagizk.github.
 * **Publishing:** Configured for **GitHub Pages**. The last known deployment failed, and successful deployment is pending verification.
 
 ## 🚀 Local Development
-This is a static HTML, CSS, and vanilla JavaScript site. Use Node.js **26.15.0 LTS** and npm **11.21.3** for development. The build uses Tailwind CSS **3.4.17**.
+This is a static HTML, CSS, and vanilla JavaScript site. The CSS build uses Node.js **26.15.0 LTS**, native pnpm **12.29.0**, and Tailwind CSS **3.4.17**.
 
-```text
-node --version
-npm --version
-npm ci --ignore-scripts
-npm run build:css
+On Windows x64, provision the portable archives from the official releases. Verify the Node.js archive against its signed `SHASUMS256.txt` using the Node.js release keys. For pnpm, verify the signed release tag and the build attestation for `pnpm-win32-x64.zip`. The attestation must bind the archive's SHA-256 to the tagged `pnpm/pnpm` release workflow. Extract the verified archives and put their executable directories first on PATH for the current PowerShell session. [Node.js 26.15.0 downloads](https://nodejs.org/download/release/v26.15.0/) · [pnpm 12.29.0 release](https://github.com/pnpm/pnpm/releases/tag/v12.29.0)
+
+When migrating from npm, use a clean checkout without a `node_modules` directory. If you need to keep an existing npm installation, move its `node_modules` directory aside before installing with pnpm.
+
+Run these commands from the repository root in that session. The environment settings keep the toolchain pinned, disable automatic installs and lifecycle hooks, and require TLS and store integrity verification.
+
+```powershell
+$nodeExe = (Get-Command node.exe -CommandType Application -ErrorAction Stop).Source
+$pnpmExe = (Get-Command pnpm.exe -CommandType Application -ErrorAction Stop).Source
+
+$env:PNPM_CONFIG_PM_ON_FAIL = 'ignore'
+$env:PNPM_CONFIG_RUNTIME = 'false'
+$env:PNPM_CONFIG_RUNTIME_ON_FAIL = 'error'
+$env:PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN = 'error'
+$env:PNPM_CONFIG_IGNORE_SCRIPTS = 'true'
+$env:PNPM_CONFIG_IGNORE_PNPMFILE = 'true'
+$env:PNPM_CONFIG_ENABLE_PRE_POST_SCRIPTS = 'false'
+$env:PNPM_CONFIG_REGISTRY = 'https://registry.npmjs.org/'
+$env:PNPM_CONFIG_STRICT_SSL = 'true'
+$env:PNPM_CONFIG_VERIFY_STORE_INTEGRITY = 'true'
+$env:PNPM_CONFIG_STRICT_STORE_PKG_CONTENT_CHECK = 'true'
+
+$nodeVersion = & $nodeExe --version
+if ($LASTEXITCODE -ne 0 -or $nodeVersion -ne 'v26.15.0') { throw 'Expected Node.js v26.15.0' }
+$pnpmVersion = & $pnpmExe --version
+if ($LASTEXITCODE -ne 0 -or $pnpmVersion -ne '12.29.0') { throw 'Expected native pnpm 12.29.0' }
+
+& $pnpmExe install --frozen-lockfile --ignore-scripts
+if ($LASTEXITCODE -ne 0) { throw 'Frozen pnpm installation failed' }
+& $pnpmExe run build:css
+if ($LASTEXITCODE -ne 0) { throw 'CSS build failed' }
 ```
 
-`assets/css/site.css` contains manually maintained styles. `assets/css/tailwind.css` is the generated utility stylesheet. After changing Tailwind utility classes in the HTML, regenerate the CSS and review and commit the stylesheet with the source changes. During development, `npm run build:css -- --watch` is optional.
+`pmOnFail=ignore` keeps pnpm from downloading or recording a package-manager bootstrap for the imported lockfile. The explicit version check above enforces the pnpm pin.
 
-Once the generated stylesheet is committed, rebuild and check its freshness:
+`assets/css/site.css` contains manually maintained styles. `assets/css/tailwind.css` is the generated utility stylesheet. Rebuild it after changing Tailwind classes or build inputs, then review and commit it alongside the relevant source changes. For watch mode, run `& $pnpmExe run build:css --watch` in the configured session.
 
-```text
-npm run build:css
-git diff --exit-code -- assets/css/tailwind.css
+The freshness check passes only when the build succeeds and the generated stylesheet matches the version in HEAD.
+
+```powershell
+& $pnpmExe run build:css
+if ($LASTEXITCODE -ne 0) { throw 'CSS build failed' }
+
+git diff --exit-code HEAD -- assets/css/tailwind.css
+if ($LASTEXITCODE -ne 0) { throw 'Generated CSS differs from HEAD or Git verification failed' }
 ```
 
 For a local preview, serve the repository root with a static HTTP server, such as `python -m http.server 8000`, and open `http://localhost:8000/`. The pages and generated stylesheet are static files. Production serving requires no Node.js server or build step. The existing GitHub Pages publishing configuration remains unchanged.
@@ -52,6 +83,8 @@ python -B -m unittest discover -s tests -p "test_*.py" -v
 python -B tests/browser/test_browser_site.py -v
 ```
 
-The Quality workflow is configured to run these suites as independent Ubuntu 24.04 jobs. Remote CI verification is pending.
+Local Windows verification passed all nine static tests and six browser test groups. The December 14, 2026 Quality run tested commit `4e81cdd1ef34db09aa41ff1fa1084d5501581016` on Ubuntu 24.04. Both jobs passed, with nine static tests and six browser test groups. [Quality workflow run](https://github.com/berkyagizk/berkyagizk.github.io/actions/runs/49272044730)
 
-The npm commands above document the pinned build configuration. Execution of the package-manager toolchain remains blocked. Dependency installation, CSS build freshness, toolchain security, and Windows/Linux CSS build reproducibility checks remain deferred.
+The Windows verification used isolated package-manager configuration, fresh stores, and independently verified package archives. The frozen install and Tailwind build reproduced the committed CSS byte-for-byte. The development commands above do not independently verify user configuration or existing caches. Linux CSS compilation remains unverified. The pinned Browserslist data can produce an outdated `caniuse-lite` warning.
+
+The native pnpm distribution still has two low-severity `tar@8.1.5` findings and a possible medium-severity Rust `rsa` finding. The binary software bill of materials is incomplete, and the applicability of the Rust advisory to the executable remains unverified. [tar checksum advisory](https://github.com/isaacs/node-tar/security/advisories/GHSA-2h56-6pjq-xv8m) · [tar Linux and macOS advisory](https://github.com/isaacs/node-tar/security/advisories/GHSA-4fq2-59rh-c7cw) · [Rust rsa advisory](https://github.com/advisories/GHSA-c38w-74pg-36hr)
