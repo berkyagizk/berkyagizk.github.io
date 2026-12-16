@@ -4,7 +4,7 @@ name: Quality
   pull_request:
     branches: [main]
   push:
-    branches: [ci/quality-check]
+    branches: [ci/quality-check, ci/linux-css-verification]
   workflow_dispatch:
 
 permissions:
@@ -59,3 +59,13 @@ jobs:
           command -v google-chrome
           google-chrome --version
           python3.12 -B tests/browser/test_browser_site.py -v
+
+  linux-css:
+    name: Linux CSS reproducibility
+    if: github.event_name == 'push' && github.ref == 'refs/heads/ci/linux-css-verification'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - name: Verify the committed CSS with pinned Linux toolchains
+        run: bash scripts/verify-linux-css.sh
