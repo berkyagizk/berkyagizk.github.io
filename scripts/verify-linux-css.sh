@@ -1,11 +1,40 @@
 #!/usr/bin/env bash
-# V2A verification uses HEAD's build inputs. The existing checkout is shallow.
+# Compare the fresh build with the stylesheet from the exact event commit.
 set -euo pipefail
 
-[[ "$GITHUB_ACTIONS" == true && "$GITHUB_EVENT_NAME" == push &&
-   "$GITHUB_REF" == refs/heads/ci/linux-css-verification &&
-   "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
-[[ "$(uname -m)" == x86_64 && "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+validate_event() {
+  [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted &&
+     "${GITHUB_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || return 1
+  [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]] || return 1
+
+  case "${GITHUB_EVENT_NAME:-}" in
+    push|workflow_dispatch)
+      [[ -z "${GITHUB_BASE_REF:-}" && -z "${GITHUB_HEAD_REF:-}" ]] || return 1
+      case "${GITHUB_REF:-}" in
+        refs/heads/main|refs/heads/ci/quality-check|refs/heads/ci/linux-css-verification|refs/heads/ci/css-freshness-gate) ;;
+        *) return 1 ;;
+      esac
+      ;;
+    pull_request)
+      [[ "${GITHUB_BASE_REF:-}" == main && "${GITHUB_REF:-}" =~ ^refs/pull/[1-9][0-9]*/merge$ &&
+         -n "${GITHUB_HEAD_REF:-}" ]] || return 1
+      git check-ref-format "refs/heads/$GITHUB_HEAD_REF" || return 1
+      # A shallow checkout still contains the merge commit's parent headers.
+      local parents
+      parents="$(git cat-file commit "$GITHUB_SHA" |
+        awk 'BEGIN { header = 1 } /^$/ { header = 0 }
+             header && /^parent [0-9a-f]+$/ { count++ } END { print count + 0 }')" || return 1
+      [[ "$parents" == 2 ]] || return 1
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+if ! validate_event; then
+  printf 'Unsupported Quality event, ref, or checked-out commit.\n' >&2
+  exit 1
+fi
+[[ "$(uname -m)" == x86_64 ]]
 grep -qx 'VERSION_ID="24.04"' /etc/os-release
 
 repo="$(git rev-parse --show-toplevel)"

@@ -4,7 +4,7 @@ name: Quality
   pull_request:
     branches: [main]
   push:
-    branches: [ci/quality-check, ci/linux-css-verification]
+    branches: [main, ci/quality-check, ci/linux-css-verification, ci/css-freshness-gate]
   workflow_dispatch:
 
 permissions:
@@ -62,7 +62,6 @@ jobs:
 
   linux-css:
     name: Linux CSS reproducibility
-    if: github.event_name == 'push' && github.ref == 'refs/heads/ci/linux-css-verification'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

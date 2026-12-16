@@ -1,4 +1,4 @@
-"""Verify the approved migration build on the first Linux CI branch."""
+"""Verify that the event commit contains fresh Tailwind CSS."""
 
 import base64
 import concurrent.futures
@@ -37,7 +37,6 @@ TOOLCHAINS = (
      "30fef989473de6601a64e1fb2ec6769f0eb272f568187eb1cc3452d59008a381"),
 )
 LOCK_HASH = "63341c6d3000cc7655cb056b8d8e43df532bf1dd4a40bce115082904994b2ba7"
-CSS_HASH = "03a039d9c8ee35cf50d18ad0abcd07443b0e0db8ce9e7ba1ca292f1d28988d1e"
 CSS = Path("assets/css/tailwind.css")
 TAILWIND = "tailwindcss@3.4.17"
 SKIPPED = "fsevents@2.3.3"
@@ -448,9 +447,16 @@ def copy_inputs(repo, work, event_commit):
             "Checkout differs from the event commit")
     project = work / "project"
     project.mkdir()
-    for name in (*INPUTS, CSS.as_posix()):
+    css_path = CSS.as_posix()
+    entry = checked(["git", "ls-tree", "-z", actual, "--", css_path], cwd=repo)
+    require(re.fullmatch(rb"100(?:644|755) blob [0-9a-f]{40}\t" + re.escape(css_path.encode()) + rb"\0", entry),
+            "The event commit must contain a regular stylesheet")
+    reference = checked(["git", "show", f"{actual}:{css_path}"], cwd=repo)
+    require(reference, "The committed stylesheet is empty")
+    (work / "reference.css").write_bytes(reference)
+    for name in INPUTS:
         contents = checked(["git", "show", f"{actual}:{name}"], cwd=repo)
-        dest = work / "reference.css" if name == CSS.as_posix() else project / name
+        dest = project / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(contents)
     check_digest(project / "package.json",
@@ -464,7 +470,6 @@ def copy_inputs(repo, work, event_commit):
             "Unexpected migrated manifest")
     require(not any((project / name).exists() for name in ("package-lock.json", "node_modules", CSS)),
             "The isolated build workspace already contains stale build state")
-    check_digest(work / "reference.css", CSS_HASH, 16166)
     return project
 
 
@@ -500,7 +505,8 @@ def prepare(repo, work, event_commit):
     check_libraries()
     fetch_registry(work / "registry", *registry_plan(packages, linux))
     (work / "input-hashes.json").write_text(
-        json.dumps({name: file_digest(project / name) for name in INPUTS}), encoding="utf-8")
+        json.dumps({"inputs": {name: file_digest(project / name) for name in INPUTS},
+                    "reference_css": file_digest(work / "reference.css")}), encoding="utf-8")
 
 
 def private_network(parent_network):
@@ -959,8 +965,10 @@ def unchanged_inputs(project, inputs):
 
 
 def verify_css(reference, output, exit_code):
-    if not output.is_file() or output.is_symlink():
-        raise VerificationError(f"CSS build exit={exit_code}; no fresh regular stylesheet was generated")
+    require(reference.is_file() and not reference.is_symlink() and reference.stat().st_size > 0,
+            "The retained committed stylesheet must be a nonempty regular file")
+    if not output.is_file() or output.is_symlink() or output.stat().st_size == 0:
+        raise VerificationError(f"CSS build exit={exit_code}; no fresh regular stylesheet with content was generated")
     expected = reference.read_bytes()
     actual = output.read_bytes()
     print(f"Expected CSS: {len(expected)} bytes, sha256={sha256(expected)}\n"
@@ -982,7 +990,11 @@ def verify(work, host_network):
     for executable, (_, _, _, _, wanted) in zip((node, pnpm), TOOLCHAINS):
         check_digest(executable, wanted)
     project = work / "project"
-    inputs = json.loads((work / "input-hashes.json").read_bytes())
+    fingerprints = json.loads((work / "input-hashes.json").read_bytes())
+    inputs = fingerprints["inputs"]
+    reference = work / "reference.css"
+    reference_sha = fingerprints["reference_css"]
+    check_digest(reference, reference_sha)
     require(set(inputs) == set(INPUTS) and inputs["pnpm-lock.yaml"] == LOCK_HASH,
             "Unexpected build input inventory")
     unchanged_inputs(project, inputs)
@@ -1011,8 +1023,8 @@ def verify(work, host_network):
         [str(pnpm), "--ignore-workspace", "--npmrc-auth-file", str(empty), "run", "build:css"],
         cwd=project, env=env | {"PNPM_CONFIG_OFFLINE": "true"}, limit=90)
     print((stdout + stderr).decode(errors="replace"), flush=True)
-    verify_css(work / "reference.css", output, code)
-    check_digest(output, CSS_HASH, 16166)  # Initial migration pin, separate from freshness.
+    check_digest(reference, reference_sha)
+    verify_css(reference, output, code)
     unchanged_inputs(project, inputs)
 
 
