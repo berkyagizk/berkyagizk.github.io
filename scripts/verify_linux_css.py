@@ -25,13 +25,13 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 
 
 REGISTRY = "registry.npmjs.org"
-NODE_ARCHIVE = "node-v26.15.0-linux-x64.tar.xz"
+NODE_ARCHIVE = "node-v26.15.1-linux-x64.tar.xz"
 PNPM_ARCHIVE = "pnpm-linux-x64.tar.gz"
 TOOLCHAINS = (
-    (NODE_ARCHIVE, "https://nodejs.org/download/release/v26.15.0/" + NODE_ARCHIVE,
-     "8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6",
-     "node-v26.15.0-linux-x64/bin/node",
-     "8d6c23efd53826dd23137d83c44b504c0909357067947bfc3245513ad42027c6"),
+    (NODE_ARCHIVE, "https://nodejs.org/download/release/v26.15.1/" + NODE_ARCHIVE,
+     "382e7f8a496c242fcfa2063d23d7904cb5b0629a6cb059e26548f047511e41ae",
+     "node-v26.15.1-linux-x64/bin/node",
+     "6ed25b3b5f44fc7cc4802bd4e71535b0a55a0b693f4d60c7f134b0ee06042a33"),
     (PNPM_ARCHIVE, "https://github.com/pnpm/pnpm/releases/download/v12.29.0/" + PNPM_ARCHIVE,
      "a53b536f534d100d1b1d7e7409495910bd52b2014a73156ae1dd463db8b61eaf", "pnpm",
      "30fef989473de6601a64e1fb2ec6769f0eb272f568187eb1cc3452d59008a381"),
@@ -460,10 +460,10 @@ def copy_inputs(repo, work, event_commit):
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(contents)
     check_digest(project / "package.json",
-                 "24489a75d76d8caa8ad54fc112aae1d57e3ce48a0031503b66b5b41fdd533743", 380)
+                 "224f400cbc08b8001a44703652ce3158a39020917db31b3f367cbad4902350a1", 380)
     current = json.loads((project / "package.json").read_bytes())
     require(current["scripts"] == {"build:css": BUILD_COMMAND}
-            and current["engines"] == {"node": "26.15.0", "pnpm": "12.29.0"}
+            and current["engines"] == {"node": "26.15.1", "pnpm": "12.29.0"}
             and current["packageManager"] == "pnpm@12.29.0"
             and current["devDependencies"] == {"tailwindcss": "3.4.17"}
             and not ({"dependencies", "optionalDependencies", "pnpm"} & current.keys()),
@@ -1004,7 +1004,7 @@ def verify(work, host_network):
     env, empty = private_environment(work, node)
     bare = work / "version-check"
     bare.mkdir()
-    for executable, version in ((node, b"v26.15.0"), (pnpm, b"12.29.0")):
+    for executable, version in ((node, b"v26.15.1"), (pnpm, b"12.29.0")):
         reported = checked([str(executable), "--version"], cwd=bare, env=env).strip()
         require(reported == version, f"Unexpected {executable.name} version: {reported!r}")
         print(f"{executable.name} {reported.decode()}", flush=True)

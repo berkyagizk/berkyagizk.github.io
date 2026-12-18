@@ -21,9 +21,9 @@ You can visit the live version of the website here: **https://berkyagizk.github.
 * **Publishing:** Configured for **GitHub Pages**. The last known deployment failed, and successful deployment is pending verification.
 
 ## 🚀 Local Development
-This is a static HTML, CSS, and vanilla JavaScript site. The CSS build uses Node.js **26.15.0 LTS**, native pnpm **12.29.0**, and Tailwind CSS **3.4.17**.
+This is a static HTML, CSS, and vanilla JavaScript site. The CSS build uses Node.js **26.15.1 LTS**, native pnpm **12.29.0**, and Tailwind CSS **3.4.17**.
 
-On Windows x64, provision the portable archives from the official releases. Verify the Node.js archive against its signed `SHASUMS256.txt` using the Node.js release keys. For pnpm, verify the signed release tag and the build attestation for `pnpm-win32-x64.zip`. The attestation must bind the archive's SHA-256 to the tagged `pnpm/pnpm` release workflow. Extract the verified archives and put their executable directories first on PATH for the current PowerShell session. [Node.js 26.15.0 downloads](https://nodejs.org/download/release/v26.15.0/) · [pnpm 12.29.0 release](https://github.com/pnpm/pnpm/releases/tag/v12.29.0)
+On Windows x64, provision the portable archives from the official releases. Verify the Node.js archive against its signed `SHASUMS256.txt` using the Node.js release keys. For pnpm, verify the signed release tag and the build attestation for `pnpm-win32-x64.zip`. The attestation must bind the archive's SHA-256 to the tagged `pnpm/pnpm` release workflow. Extract the verified archives and put their executable directories first on PATH for the current PowerShell session. [Node.js 26.15.1 downloads](https://nodejs.org/download/release/v26.15.1/) · [pnpm 12.29.0 release](https://github.com/pnpm/pnpm/releases/tag/v12.29.0)
 
 When migrating from npm, use a clean checkout without a `node_modules` directory. If you need to keep an existing npm installation, move its `node_modules` directory aside before installing with pnpm.
 
@@ -46,7 +46,7 @@ $env:PNPM_CONFIG_VERIFY_STORE_INTEGRITY = 'true'
 $env:PNPM_CONFIG_STRICT_STORE_PKG_CONTENT_CHECK = 'true'
 
 $nodeVersion = & $nodeExe --version
-if ($LASTEXITCODE -ne 0 -or $nodeVersion -ne 'v26.15.0') { throw 'Expected Node.js v26.15.0' }
+if ($LASTEXITCODE -ne 0 -or $nodeVersion -ne 'v26.15.1') { throw 'Expected Node.js v26.15.1' }
 $pnpmVersion = & $pnpmExe --version
 if ($LASTEXITCODE -ne 0 -or $pnpmVersion -ne '12.29.0') { throw 'Expected native pnpm 12.29.0' }
 
@@ -88,6 +88,8 @@ Local Windows verification passed all nine static tests and six browser test gro
 The isolated Windows frozen install used fresh stores and independently verified package archives. Its Tailwind build reproduced the committed CSS byte-for-byte. The development commands above do not independently verify user configuration or existing caches.
 
 The December 16, 2026 Quality run tested commit `0f9b7b250cef400359113238570fde52099887cb` on Ubuntu 24.04 x64. Nine static tests and six browser test groups passed. The Linux job verified the pinned Node.js 26.15.0 and native pnpm 12.29.0 artifacts, checked package integrity during a frozen, script-disabled install, and ran the toolchain unprivileged in a loopback-only network namespace. The Windows and Linux builds both reproduced the historical **16,166-byte** stylesheet with SHA-256 `03a039d9c8ee35cf50d18ad0abcd07443b0e0db8ce9e7ba1ca292f1d28988d1e`. The pinned Browserslist data can produce an outdated `caniuse-lite` warning. [Quality workflow run](https://github.com/berkyagizk/berkyagizk.github.io/actions/runs/49844149508)
+
+Node.js 26.15.1 fixes CVE-2026-143945. On December 18, 2026, an isolated Windows frozen install and build used the patched runtime with native pnpm 12.29.0, Tailwind CSS 3.4.17, and the unchanged dependency graph. The generated stylesheet matched the committed copy byte-for-byte. Linux runtime and CSS verification with 26.15.1 remain pending. The Windows result covers fresh stores and verified package inputs. The SQLite FTS5 advisories remain relevant to workloads that use FTS5, and the pnpm findings and incomplete binary SBOM below still apply. [Node.js security advisory](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability)
 
 The permanent Quality CSS gate rebuilds from the exact event commit and compares the fresh output byte-for-byte with that commit's stylesheet. For pull requests targeting `main`, it checks the GitHub-provided synthetic merge commit. Regenerate and commit the stylesheet whenever source changes alter the output. The December 16 run verified the migration-specific job. The permanent gate awaits its first remote run.
 
