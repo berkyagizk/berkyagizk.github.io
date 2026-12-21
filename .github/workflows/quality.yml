@@ -1,0 +1,70 @@
+name: Quality
+
+'on':
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, ci/quality-check, ci/linux-css-verification, ci/css-freshness-gate]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  static:
+    name: Static regression tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - &checkout
+        name: Check out the exact event commit
+        run: |
+          git --version
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git init --quiet
+          GIT_TERMINAL_PROMPT=0 git -c credential.helper= fetch --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --quiet --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          printf 'commit=%s\n' "$GITHUB_SHA"
+      - &runtime
+        name: Record runner and Python versions
+        run: |
+          printf 'ImageOS=%s ImageVersion=%s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+          cat /etc/os-release
+          uname -r
+          command -v python3.12
+          python3.12 --version
+      - name: Run static tests
+        run: |
+          python3.12 -B -c 'import sys, unittest; sys.exit(unittest.defaultTestLoader.discover("tests", "test_*.py").countTestCases() == 0)'
+          python3.12 -B -m unittest discover -s tests -p "test_*.py" -v
+
+  browser:
+    name: Browser regression tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - *checkout
+      - *runtime
+      - name: Record Chrome version and run browser tests
+        run: |
+          command -v google-chrome
+          google-chrome --version
+          python3.12 -B tests/browser/test_browser_site.py -v
+
+  linux-css:
+    name: Linux CSS reproducibility
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - name: Verify the committed CSS with pinned Linux toolchains
+        run: bash scripts/verify-linux-css.sh
