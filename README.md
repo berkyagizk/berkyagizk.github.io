@@ -18,7 +18,7 @@ You can visit the live version of the website here: **https://berkyagizk.github.
 
 ## 🛠️ Technologies & Tools
 * **Markup & Styling:** HTML5, CSS3, **Tailwind CSS** (for rapid, utility-first styling and responsive design).
-* **Publishing:** Configured for **GitHub Pages**. The last known deployment failed, and successful deployment is pending verification.
+* **Publishing:** GitHub Pages publishes from the root of the main branch. The latest Pages deployment attempt failed. Deployment and live verification of the Phase 1 candidate remain pending.
 
 ## 🚀 Local Development
 This is a static HTML, CSS, and vanilla JavaScript site. The CSS build uses Node.js **26.15.1 LTS**, native pnpm **12.29.0**, and Tailwind CSS **3.4.17**.
@@ -89,9 +89,11 @@ The isolated Windows frozen install used fresh stores and independently verified
 
 The December 16, 2026 Quality run tested commit `0f9b7b250cef400359113238570fde52099887cb` on Ubuntu 24.04 x64. Nine static tests and six browser test groups passed. The Linux job verified the pinned Node.js 26.15.0 and native pnpm 12.29.0 artifacts, checked package integrity during a frozen, script-disabled install, and ran the toolchain unprivileged in a loopback-only network namespace. The Windows and Linux builds both reproduced the historical **16,166-byte** stylesheet with SHA-256 `03a039d9c8ee35cf50d18ad0abcd07443b0e0db8ce9e7ba1ca292f1d28988d1e`. The pinned Browserslist data can produce an outdated `caniuse-lite` warning. [Quality workflow run](https://github.com/berkyagizk/berkyagizk.github.io/actions/runs/49844149508)
 
-Node.js 26.15.1 fixes CVE-2026-143945. On December 18, 2026, an isolated Windows frozen install and build used the patched runtime with native pnpm 12.29.0, Tailwind CSS 3.4.17, and the unchanged dependency graph. The generated stylesheet matched the committed copy byte-for-byte. Linux runtime and CSS verification with 26.15.1 remain pending. The Windows result covers fresh stores and verified package inputs. The SQLite FTS5 advisories remain relevant to workloads that use FTS5, and the pnpm findings and incomplete binary SBOM below still apply. [Node.js security advisory](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability)
+Node.js 26.15.1 fixes CVE-2026-143945. On December 18, 2026, an isolated Windows frozen install and build used the patched runtime with native pnpm 12.29.0, Tailwind CSS 3.4.17, and the unchanged dependency graph. The generated stylesheet matched the committed copy byte-for-byte. The Windows result covers fresh stores and verified package inputs. The SQLite FTS5 advisories remain relevant to workloads that use FTS5, and the pnpm findings and incomplete binary SBOM below still apply. [Node.js security advisory](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability)
 
-The permanent Quality CSS gate rebuilds from the exact event commit and compares the fresh output byte-for-byte with that commit's stylesheet. For pull requests targeting `main`, it checks the GitHub-provided synthetic merge commit. Regenerate and commit the stylesheet whenever source changes alter the output. The December 16 run verified the migration-specific job. The permanent gate awaits its first remote run.
+On December 18, 2026, the permanent gate passed on a push to ci/css-freshness-gate at commit f432ef06d0c2a2ef8ea92e867afbf6c195ba9009. Attempt 1 passed six browser test groups. The failed-job rerun passed nine static tests and reproduced the same stylesheet byte-for-byte on Ubuntu 24.04 x64 with Node.js 26.15.1, native pnpm 12.29.0, and Tailwind CSS 3.4.17. [Quality run 50377723909, successful attempt 2](https://github.com/berkyagizk/berkyagizk.github.io/actions/runs/50377723909/attempts/2)
+
+The permanent Quality CSS gate rebuilds from the exact event commit and compares the fresh output byte-for-byte with that commit's stylesheet. For pull requests targeting `main`, it checks the GitHub-provided synthetic merge commit. Regenerate and commit the stylesheet whenever source changes alter the output. The December 16 run verified the migration-specific job. Pull-request, manual-dispatch, and main-push execution of the current Quality workflow remain unverified.
 
 The gate uses GitHub-hosted runners with a read-only workflow token and no deployment steps. The loopback-only namespace isolates toolchain network access. Filesystem and process access remain subject to the runner and its unprivileged user.
 
